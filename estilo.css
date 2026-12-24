@@ -103,7 +103,7 @@ h1 { font-size: clamp(50px, 9.4vw, 124px); line-height: .93; max-width: 8em; }
 .lista-packs .todo { background: var(--noche); color: var(--blanco); }
 .todo .precio, .todo li::before { color: var(--amarillo); }
 .lista-packs .todo { display: flex; flex-direction: column; }
-.lista-packs h3 { font-size: 23px; letter-spacing: -.01em; }
+.lista-packs h3 { font-size: 22px; letter-spacing: -.02em; }
 .todo img { width: 104px; margin: auto 0 0 auto; }
 .packs .pegatina { position: absolute; top: -14px; right: 18px; padding: 8px 13px; border-radius: 7px; font-size: 15px; background: var(--noche); color: var(--blanco); transform: rotate(3deg); }
 .precio { display: block; margin-top: 10px; font: 400 60px/1 "Yeseva One", serif; white-space: nowrap; }
