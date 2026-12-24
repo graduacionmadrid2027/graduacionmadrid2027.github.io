@@ -64,23 +64,11 @@ function pintar(d) {
   $('actualizado').textContent = 'Actualizado el ' + new Date(d.actualizado).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '.';
 }
 
-// Primero la copia guardada, para que se vea al instante; luego los totales en directo de la hoja.
-// Si la hoja no contesta, se queda la copia. El script de la hoja solo devuelve recuentos.
-var EN_DIRECTO = 'https://script.google.com/macros/s/AKfycbxgutTVboyE_jHMIO5IeQLV_XGCKAei5-5_9iXOOC4nMs8-XgJPX2mkpssgWQk10Tkw/exec';
-var directo = false;
-function pedir(url, opciones) {
-  return fetch(url, opciones).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
-}
-pedir('datos.json', { cache: 'no-cache' })
-  .then(function (d) { if (!directo) pintar(d); })
-  .catch(function (e) { console.warn('Sin copia guardada', e); });
-pedir(EN_DIRECTO)
-  .then(function (d) {
-    if (!(d.personas > 0) || !d.grados.length) throw new Error('totales vacíos');
-    directo = true;
-    pintar(d);
-  })
-  .catch(function (e) { console.warn('Sin datos en directo: se queda la copia guardada', e); });
+// Solo datos en directo: hasta que llegan, el hueco del número está vacío. Si la hoja falla, se reintenta una vez;
+// si vuelve a fallar, la web se queda sin recuentos antes que enseñar unos viejos.
+totales.catch(pedirTotales)
+  .then(function (d) { pintar(d); document.querySelector('.cuenta').classList.remove('cargando'); })
+  .catch(function (e) { document.querySelector('.cuenta').hidden = true; console.warn('Sin datos en directo', e); });
 
 var TEXTO = '¿Vamos con la clase? Fiesta de graduación en junio, en una finca cerca de Madrid, con barra libre y autobús. Apuntarse es gratis y no es una reserva:';
 document.querySelectorAll('.compartir').forEach(function (b) {

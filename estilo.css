@@ -140,3 +140,7 @@ footer { padding: 36px var(--margen) 48px; text-align: center; color: var(--suav
   html { scroll-behavior: auto; }
   * { animation: none !important; transition: none !important; }
 }
+
+/* El número aparece cuando llega de la hoja; mientras, se le guarda el sitio */
+.cuenta { transition: opacity .3s; }
+.cuenta.cargando { opacity: 0; visibility: hidden; }

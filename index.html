@@ -13,11 +13,21 @@
 <meta property="og:url" content="https://graduacionmadrid2027.github.io/">
 <meta property="og:image" content="https://graduacionmadrid2027.github.io/img/compartir.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<script>
+// Los totales se piden a la hoja nada más abrir, antes que las fotos. web.js los pinta al llegar.
+function pedirTotales() {
+  return fetch('https://script.google.com/macros/s/AKfycbxgutTVboyE_jHMIO5IeQLV_XGCKAei5-5_9iXOOC4nMs8-XgJPX2mkpssgWQk10Tkw/exec')
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) { if (!(d.personas > 0) || !d.grados.length) throw new Error('totales vacíos'); return d; });
+}
+var totales = pedirTotales();
+totales.catch(function () {});
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Yeseva+One&display=swap">
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=2">
 </head>
 <body>
 
@@ -30,7 +40,7 @@
     <h1>Fiesta de graduación</h1>
     <p class="lugar">Junio de 2027, en una finca a menos de 30 min de Madrid</p>
     <p class="incluye">Barra libre, DJ y autobús. Desde 35 €.</p>
-    <p class="cuenta"><strong data-dato="personas">91</strong><span>personas apuntadas,<br>contando invitados</span></p>
+    <p class="cuenta cargando"><strong data-dato="personas">000</strong><span>personas apuntadas,<br>contando invitados</span></p>
     <a class="boton" href="https://forms.gle/k73Qm2FTytZTH5ux9">Apúntate</a>
     <p class="nota-boton">Sin pagar y sin compromiso</p>
   </div>
@@ -130,6 +140,6 @@
 </footer>
 
 <a class="boton fijo" id="fijo" href="https://forms.gle/k73Qm2FTytZTH5ux9">Apúntate, sin compromiso</a>
-<script src="web.js"></script>
+<script src="web.js?v=2"></script>
 </body>
 </html>
