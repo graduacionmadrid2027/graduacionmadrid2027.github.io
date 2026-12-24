@@ -16,9 +16,12 @@
 <script>
 // Los totales se piden a la hoja nada más abrir, antes que las fotos. web.js los pinta al llegar.
 function pedirTotales() {
-  return fetch('https://script.google.com/macros/s/AKfycbxgutTVboyE_jHMIO5IeQLV_XGCKAei5-5_9iXOOC4nMs8-XgJPX2mkpssgWQk10Tkw/exec')
+  // Si en 15 s no ha contestado, se da por fallida
+  var corte = new AbortController(), reloj = setTimeout(function () { corte.abort(); }, 15000);
+  return fetch('https://script.google.com/macros/s/AKfycbxgutTVboyE_jHMIO5IeQLV_XGCKAei5-5_9iXOOC4nMs8-XgJPX2mkpssgWQk10Tkw/exec', { signal: corte.signal })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (d) { if (!(d.personas > 0) || !d.grados.length) throw new Error('totales vacíos'); return d; });
+    .then(function (d) { if (!(d.personas > 0) || !d.grados.length) throw new Error('totales vacíos'); return d; })
+    .finally(function () { clearTimeout(reloj); });
 }
 var totales = pedirTotales();
 totales.catch(function () {});
@@ -140,6 +143,6 @@ totales.catch(function () {});
 </footer>
 
 <a class="boton fijo" id="fijo" href="https://forms.gle/k73Qm2FTytZTH5ux9">Apúntate, sin compromiso</a>
-<script src="web.js?v=2"></script>
+<script src="web.js?v=3"></script>
 </body>
 </html>

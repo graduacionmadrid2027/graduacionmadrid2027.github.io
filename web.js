@@ -60,15 +60,46 @@ function pintar(d) {
     v.append(cab, barra);
     $('votos').appendChild(v);
   });
-
-  $('actualizado').textContent = 'Actualizado el ' + new Date(d.actualizado).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '.';
 }
 
-// Solo datos en directo: hasta que llegan, el hueco del número está vacío. Si la hoja falla, se reintenta una vez;
-// si vuelve a fallar, la web se queda sin recuentos antes que enseñar unos viejos.
-totales.catch(pedirTotales)
-  .then(function (d) { pintar(d); document.querySelector('.cuenta').classList.remove('cargando'); })
-  .catch(function (e) { document.querySelector('.cuenta').hidden = true; console.warn('Sin datos en directo', e); });
+function ponerHora(hora) {
+  $('actualizado').textContent = 'Actualizado el ' + new Date(hora).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '.';
+}
+
+// Solo datos en directo: hasta que llegan, el hueco del número está vacío.
+// Con la página a la vista se vuelve a preguntar cada 15 s. Si la hoja falla, se insiste al segundo y luego cada vez
+// más espaciado (hasta 10 s): Google corta a partir de unas 30 consultas a la vez, y muchas webs insistiendo cada
+// segundo lo alargarían. Mientras falla, se queda el último número bueno.
+var CADA = 15000, espera = 1000, anterior = '', turno, pidiendo = false;
+
+function seguir(promesa) {
+  pidiendo = true;
+  promesa.then(function (d) {
+    espera = 1000;
+    var nuevo = JSON.stringify([d.personas, d.invitados, d.grados, d.fechas]);
+    if (nuevo !== anterior) { pintar(d); anterior = nuevo; }
+    ponerHora(d.actualizado);
+    document.querySelector('.cuenta').classList.remove('cargando');
+    return CADA;
+  }).catch(function (e) {
+    console.warn('La hoja no contesta, se reintenta', e);
+    var t = espera;
+    espera = Math.min(espera * 2, 10000);
+    return t;
+  }).then(function (ms) {
+    pidiendo = false;
+    clearTimeout(turno);
+    if (!document.hidden) turno = setTimeout(preguntar, ms);
+  });
+}
+function preguntar() { if (!pidiendo) seguir(pedirTotales()); }
+
+// En segundo plano no se pregunta; al volver a la página, al momento
+document.addEventListener('visibilitychange', function () {
+  clearTimeout(turno);
+  if (!document.hidden) preguntar();
+});
+seguir(totales);
 
 var TEXTO = '¿Vamos con la clase? Fiesta de graduación en junio, en una finca cerca de Madrid, con barra libre y autobús. Apuntarse es gratis y no es una reserva:';
 document.querySelectorAll('.compartir').forEach(function (b) {
