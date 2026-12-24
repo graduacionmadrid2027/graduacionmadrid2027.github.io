@@ -1,5 +1,10 @@
 // Pinta los totales. Solo hay recuentos: nunca nombres, correos ni teléfonos.
 var COLORES = ['#F9C433', '#7CC4E8', '#F0559F', '#EF7D22', '#8FD694', '#A995F5'];
+// Nombre completo de cada universidad; si falta alguna, se ven solo sus siglas
+var UNIS = {
+  UEM: 'Universidad Europea', UAM: 'Universidad Autónoma', UCM: 'Universidad Complutense', UPM: 'Universidad Politécnica',
+  UC3M: 'Universidad Carlos III', URJC: 'Universidad Rey Juan Carlos', UAH: 'Universidad de Alcalá'
+};
 var GRIS = '#8790AD';
 var calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 var $ = function (id) { return document.getElementById(id); };
@@ -21,7 +26,16 @@ function pintar(d) {
   if (d.invitados) grupos.push({ n: d.invitados, titulo: 'Invitados', sub: 'Amigos y familia', color: GRIS });
 
   var puntos = $('puntos'), n = 0, primera = !puntos.firstChild;
-  ['puntos', 'grados', 'votos'].forEach(function (id) { $(id).textContent = ''; });
+  ['unis', 'puntos', 'grados', 'votos'].forEach(function (id) { $(id).textContent = ''; });
+  var porUni = {};
+  d.grados.forEach(function (g) { if (g.universidad) porUni[g.universidad] = (porUni[g.universidad] || 0) + g.personas; });
+  Object.keys(porUni).sort(function (a, b) { return porUni[b] - porUni[a]; }).forEach(function (u) {
+    var li = crear('li'), nombre = crear('span', u);
+    if (UNIS[u]) nombre.appendChild(crear('small', UNIS[u]));
+    li.append(crear('b', porUni[u]), nombre);
+    $('unis').appendChild(li);
+  });
+
   grupos.forEach(function (g) {
     for (var i = 0; i < g.n; i++) {
       var p = crear('i');
