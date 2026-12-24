@@ -62,10 +62,6 @@ function pintar(d) {
   });
 }
 
-function ponerHora(hora) {
-  $('actualizado').textContent = 'Actualizado el ' + new Date(hora).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '.';
-}
-
 // Solo datos en directo: hasta que llegan, el hueco del número está vacío.
 // Con la página a la vista se vuelve a preguntar cada 15 s. Si la hoja falla, se insiste al segundo y luego cada vez
 // más espaciado (hasta 10 s): Google corta a partir de unas 30 consultas a la vez, y muchas webs insistiendo cada
@@ -78,7 +74,6 @@ function seguir(promesa) {
     espera = 1000;
     var nuevo = JSON.stringify([d.personas, d.invitados, d.grados, d.fechas]);
     if (nuevo !== anterior) { pintar(d); anterior = nuevo; }
-    ponerHora(d.actualizado);
     document.querySelector('.cuenta').classList.remove('cargando');
     return CADA;
   }).catch(function (e) {
