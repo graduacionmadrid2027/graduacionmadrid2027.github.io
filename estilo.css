@@ -48,12 +48,7 @@ h1 { font-size: clamp(50px, 9.4vw, 124px); line-height: .93; max-width: 8em; }
 .nota-boton { margin-top: 12px; font-weight: 600; }
 .portada .redonda { position: absolute; z-index: 1; right: max(var(--margen), calc((100vw - 1160px) / 2 + var(--margen))); bottom: 72px; }
 
-/* Universidades y puntos */
-.unis { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.unis li { display: flex; align-items: center; gap: 14px; padding: 14px 22px 14px 18px; border-radius: 12px; background: var(--blanco); color: var(--tinta); }
-.unis b { font: 400 40px/1 "Yeseva One", serif; font-variant-numeric: tabular-nums; }
-.unis span { font-weight: 800; font-size: 20px; line-height: 1.15; }
-.unis small { display: block; font-size: 15px; font-weight: 400; }
+/* Puntos */
 .puntos { display: flex; flex-wrap: wrap; gap: clamp(7px, 1vw, 12px); margin: 44px 0 36px; }
 .puntos i { width: clamp(17px, 2.5vw, 30px); aspect-ratio: 1; border-radius: 50%; background: var(--c); }
 .puntos.espera i { transform: scale(0); }
